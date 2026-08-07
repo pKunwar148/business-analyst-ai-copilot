@@ -1,0 +1,183 @@
+Order ID,Order Date,Year,Month,Quarter,Country,Region,Customer Segment,Customer Name,Product,Product Category,Discount Band,Units Sold,Unit Price,Sales,COGS,Discount Amount,Profit,Satisfaction Score
+ORD-10001,2025-12-11,2025,December,Q4,United States,North America,Small Business,Customer 1013,Office Chair,Furniture,Low,6,$495.75,"$2,926.45","$1,938.42",$407.74,$580.29,3.0
+ORD-10002,2025-08-17,2025,August,Q3,India,Asia,Consumer,Customer 1028,Office Chair,Furniture,Low,1,$854.89,$833.63,$536.37,$19.57,$277.69,1.5
+ORD-10003,2025-09-07,2025,September,Q3,India,Asia,Consumer,Customer 1088,Office Chair,Furniture,Medium,13,"$1,027.94","$10,315.32","$8,379.02","$2,319.55",$-383.25,2.3
+ORD-10004,2025-11-24,2025,November,Q4,United Kingdom,Europe,Enterprise,Customer 1067,Standing Desk,Furniture,Medium,6,$885.76,"$3,871.68","$3,204.08",$136.97,$530.63,2.1
+ORD-10005,2025-07-31,2025,July,Q3,Canada,North America,Government,Customer 1048,Standing Desk,Furniture,Medium,26,$669.23,"$14,247.29","$8,706.07",$707.93,"$4,833.29",3.9
+ORD-10006,2025-10-11,2025,October,Q4,Australia,Oceania,Consumer,Customer 1047,Cloud Software,Software,Medium,26,"$1,277.85","$28,061.86","$19,169.19","$5,034.48","$3,858.19",4.9
+ORD-10007,2025-11-01,2025,November,Q4,United Kingdom,Europe,Enterprise,Customer 1013,Office Chair,Furniture,Medium,11,"$1,405.09","$10,368.83","$6,720.28","$2,144.20","$1,504.35",2.5
+ORD-10008,2025-03-24,2025,March,Q1,Canada,North America,Small Business,Customer 1049,Standing Desk,Furniture,Medium,9,$336.23,"$2,483.39","$1,781.54",$498.93,$202.92,4.2
+ORD-10009,2025-01-21,2025,January,Q1,Germany,Europe,Enterprise,Customer 1050,Printer,Electronics,Medium,21,$269.92,"$5,214.35","$4,329.98",$646.86,$237.51,1.6
+ORD-10010,2025-04-20,2025,April,Q2,Canada,North America,Small Business,Customer 1076,Laptop Pro,Electronics,High,14,$234.32,"$2,190.89","$1,352.97",$133.04,$704.88,3.3
+ORD-10011,2025-04-15,2025,April,Q2,Australia,Oceania,Government,Customer 1025,Printer,Electronics,Medium,3,"$1,568.58","$3,148.23","$2,023.74",$88.53,"$1,035.96",2.7
+ORD-10012,2025-11-15,2025,November,Q4,United States,North America,Enterprise,Customer 1086,Laptop Pro,Electronics,High,20,"$1,510.05","$20,743.88","$14,972.05","$4,476.89","$1,294.94",2.2
+ORD-10013,2025-11-30,2025,November,Q4,United States,North America,,Customer 1041,Monitor,Electronics,Medium,22,$415.23,"$6,775.16","$4,952.70","$1,659.04",$163.42,4.3
+ORD-10014,2025-01-02,2025,January,Q1,Australia,Oceania,Government,Customer 1006,Laptop Pro,Electronics,Medium,3,"$1,553.66","$5,037.84","$3,961.63",$383.64,$692.57,4.0
+ORD-10015,2025-07-02,2025,July,Q3,Canada,North America,Enterprise,Customer 1064,Printer,Electronics,Medium,23,$380.04,"$5,357.27","$3,800.56","$1,174.30",$382.41,1.5
+ORD-10016,2025-10-27,2025,October,Q4,Australia,Oceania,Government,Customer 1060,Printer,Electronics,High,16,$839.97,"$9,298.39","$5,907.12","$1,046.83","$2,344.44",2.2
+ORD-10017,2025-02-17,2025,February,Q1,United States,North America,Government,Customer 1091,Office Chair,Furniture,Medium,24,$825.97,"$13,529.86","$9,314.00","$1,239.46","$2,976.40",4.3
+ORD-10018,2025-10-18,2025,October,Q4,India,Asia,Small Business,Customer 1055,Printer,Electronics,Medium,25,"$1,469.03","$30,745.84","$25,996.32","$4,187.14",$562.38,5.0
+ORD-10019,2025-02-13,2025,February,Q1,United States,North America,Enterprise,Customer 1080,Standing Desk,Furniture,Medium,20,$122.41,"$1,487.37","$1,171.57",$32.54,$283.26,3.4
+ORD-10020,2025-06-20,2025,June,Q2,Canada,North America,Enterprise,Customer 1024,Printer,Electronics,Medium,10,$545.64,"$4,523.83","$2,845.88",$551.11,"$1,126.84",4.5
+ORD-10021,2025-10-26,2025,October,Q4,India,Asia,Small Business,Customer 1016,Standing Desk,Furniture,High,11,$983.96,"$7,375.84","$5,915.81",$486.05,$973.98,4.9
+ORD-10022,2025-04-21,2025,April,Q2,United States,North America,Consumer,Customer 1064,Cloud Software,Software,Medium,22,$162.25,"$2,622.94","$1,777.65",$482.27,$363.02,4.0
+ORD-10023,2025-05-05,2025,May,Q2,United Kingdom,Europe,Government,Customer 1048,Printer,Electronics,Low,2,$424.29,$845.37,$672.36,$114.62,$58.39,3.6
+ORD-10024,2025-04-12,2025,April,Q2,Australia,Oceania,Small Business,Customer 1079,Laptop Pro,Electronics,Medium,7,$776.20,"$3,760.10","$2,268.02",$826.61,$665.47,1.9
+ORD-10025,2025-09-20,2025,September,Q3,Canada,North America,Consumer,Customer 1049,Printer,Electronics,High,16,"$1,416.52","$20,591.99","$16,840.49","$4,658.51",$-907.01,2.5
+ORD-10026,2025-04-04,2025,April,Q2,United States,North America,Government,Customer 1079,Cloud Software,Software,Low,28,"$1,231.88","$27,702.98","$17,745.91","$2,572.35","$7,384.72",3.5
+ORD-10027,2025-12-28,2025,December,Q4,United Kingdom,Europe,Small Business,Customer 1098,Laptop Pro,Electronics,Low,22,"$1,336.63","$23,783.39","$16,979.86","$2,009.42","$4,794.11",4.7
+ORD-10028,2025-06-12,2025,June,Q2,Canada,North America,Consumer,Customer 1096,Laptop Pro,Electronics,Low,24,"$1,232.05","$29,818.25","$22,824.05","$7,037.11",$-42.91,2.2
+ORD-10029,2025-06-24,2025,June,Q2,India,Asia,Small Business,Customer 1009,Laptop Pro,Electronics,High,6,"$1,149.89","$4,694.71","$3,412.90",$638.10,$643.71,2.6
+ORD-10030,2025-07-04,2025,July,Q3,Australia,Oceania,Government,Customer 1097,Office Chair,Furniture,Low,9,"$1,368.53","$13,079.24","$8,388.36",$551.93,"$4,138.95",1.1
+ORD-10031,2025-08-01,2025,August,Q3,Canada,North America,Enterprise,Customer 1051,Laptop Pro,Electronics,Medium,8,"$1,109.47","$9,290.66","$5,897.52",$283.86,"$3,109.28",
+ORD-10032,2025-07-22,2025,July,Q3,United States,North America,Enterprise,Customer 1038,Laptop Pro,Electronics,Medium,22,"$1,192.95","$24,516.96","$16,454.16","$6,075.25","$1,987.55",2.8
+ORD-10033,2025-07-05,2025,July,Q3,United Kingdom,Europe,Small Business,Customer 1091,Monitor,Electronics,Medium,16,$524.53,"$5,242.98","$3,214.46",$803.26,"$1,225.26",4.2
+ORD-10034,2025-12-30,2025,December,Q4,Germany,Europe,Small Business,Customer 1017,Printer,Electronics,Low,7,$318.17,"$2,074.97","$1,357.31",$67.51,$650.15,1.9
+ORD-10035,2025-10-22,2025,October,Q4,Australia,Oceania,Small Business,Customer 1040,Cloud Software,Software,High,22,"$1,225.05","$24,260.68","$15,345.52","$3,338.00","$5,577.16",3.6
+ORD-10036,2025-10-17,2025,October,Q4,India,Asia,Government,Customer 1083,Standing Desk,Furniture,High,19,$315.39,"$5,909.13","$4,232.11",$803.31,$873.71,3.7
+ORD-10037,2025-09-13,2025,September,Q3,Canada,North America,Government,Customer 1026,Standing Desk,Furniture,Medium,27,"$1,475.96","$28,171.24","$19,413.58","$3,384.47","$5,373.19",2.9
+ORD-10038,2025-08-16,2025,August,Q3,India,Asia,Small Business,Customer 1093,Cloud Software,Software,High,17,$978.83,"$17,916.04","$13,378.05","$4,278.25",$259.74,1.8
+ORD-10039,2025-05-05,2025,May,Q2,United Kingdom,Europe,Small Business,Customer 1056,Cloud Software,Software,Low,4,$567.33,"$2,367.12","$1,586.49",$563.89,$216.74,2.6
+ORD-10040,2025-12-27,2025,December,Q4,United Kingdom,Europe,Government,Customer 1051,Office Chair,Furniture,Medium,26,"$1,502.43","$25,671.48","$15,620.52","$1,251.29","$8,799.67",4.0
+ORD-10041,2025-06-20,2025,June,Q2,Australia,Oceania,Government,Customer 1032,Monitor,Electronics,High,6,$298.90,"$1,358.68",$927.68,$74.59,$356.41,1.8
+ORD-10042,2025-03-20,2025,March,Q1,Australia,Oceania,Consumer,Customer 1013,Cloud Software,Software,Medium,2,$852.28,"$1,050.39",$828.54,$119.45,$102.40,1.4
+ORD-10043,2025-11-05,2025,November,Q4,India,Asia,Small Business,Customer 1092,Printer,Electronics,Low,24,$200.99,"$4,898.40","$3,252.34","$1,037.61",$608.45,2.9
+ORD-10044,2025-02-28,2025,February,Q1,India,Asia,Consumer,Customer 1001,Cloud Software,Software,High,14,"$1,546.76","$22,900.81","$16,056.61","$3,743.44","$3,100.76",1.9
+ORD-10045,2025-11-09,2025,November,Q4,United States,North America,Small Business,Customer 1009,Printer,Electronics,High,19,$946.08,"$19,681.48","$15,523.64","$3,697.38",$460.46,4.2
+ORD-10046,2025-08-12,2025,August,Q3,Canada,North America,,Customer 1008,Printer,Electronics,Medium,4,"$1,297.65","$4,702.49","$3,299.60",$717.10,$685.79,4.3
+ORD-10047,2025-02-11,2025,February,Q1,India,Asia,Enterprise,Customer 1021,Office Chair,Furniture,Low,21,$494.16,"$9,682.00","$7,956.48",$661.41,"$1,064.11",4.8
+ORD-10048,2025-01-17,2025,January,Q1,Germany,Europe,Small Business,Customer 1073,Cloud Software,Software,Medium,12,"$1,294.77","$14,592.62","$12,104.83","$3,036.52",$-548.73,4.4
+ORD-10049,2025-06-12,2025,June,Q2,United States,North America,Consumer,Customer 1009,Monitor,Electronics,Medium,29,"$1,142.38","$29,321.64","$19,869.29",$680.99,"$8,771.36",3.6
+ORD-10050,2025-01-14,2025,January,Q1,United Kingdom,Europe,Consumer,Customer 1015,Laptop Pro,Electronics,Medium,19,"$1,051.27","$21,496.39","$16,852.97","$3,883.35",$760.07,1.7
+ORD-10051,2025-02-21,2025,February,Q1,Australia,Oceania,Government,Customer 1071,Printer,Electronics,High,28,"$1,523.87","$38,569.24","$25,582.18","$2,495.36","$10,491.70",4.3
+ORD-10052,2025-07-07,2025,July,Q3,Australia,Oceania,Enterprise,Customer 1004,Office Chair,Furniture,Medium,23,$727.58,"$12,849.68","$8,158.02","$1,649.27","$3,042.39",3.9
+ORD-10053,2025-12-21,2025,December,Q4,Australia,Oceania,Consumer,Customer 1030,Monitor,Electronics,High,25,$699.24,"$14,971.40","$10,621.76","$3,657.22",$692.42,4.0
+ORD-10054,2025-06-20,2025,June,Q2,United Kingdom,Europe,Small Business,Customer 1082,Standing Desk,Furniture,High,3,"$1,125.87","$2,058.08","$1,544.83",$296.32,$216.93,3.8
+ORD-10055,2025-10-23,2025,October,Q4,United States,North America,Enterprise,Customer 1090,Standing Desk,Furniture,High,23,"$1,345.99","$29,783.33","$24,836.25",$985.78,"$3,961.30",4.3
+ORD-10056,2025-12-01,2025,December,Q4,India,Asia,Enterprise,Customer 1050,Standing Desk,Furniture,Low,18,$576.02,"$9,818.43","$6,249.19","$1,164.66","$2,404.58",2.2
+ORD-10057,2025-10-28,2025,October,Q4,Canada,North America,Enterprise,Customer 1089,Laptop Pro,Electronics,Low,12,"$1,091.27","$10,614.03","$8,258.68","$1,824.14",$531.21,3.7
+ORD-10058,2025-08-18,2025,August,Q3,India,Asia,Enterprise,Customer 1088,Laptop Pro,Electronics,High,10,$381.92,"$3,917.51","$2,816.17",$129.44,$971.90,3.1
+ORD-10059,2025-06-11,2025,June,Q2,Australia,Oceania,Consumer,Customer 1093,Cloud Software,Software,High,19,$909.62,"$16,898.46","$10,695.50","$1,319.94","$4,883.02",2.4
+ORD-10060,2025-07-07,2025,July,Q3,India,Asia,Government,Customer 1025,Monitor,Electronics,Medium,6,"$1,244.52","$5,737.30","$4,837.49",$138.94,$760.87,2.3
+ORD-10061,2025-04-08,2025,April,Q2,United States,North America,Enterprise,Customer 1026,Standing Desk,Furniture,Low,6,$160.59,$615.46,$476.33,$88.76,$50.37,
+ORD-10062,2025-07-01,2025,July,Q3,India,Asia,Consumer,Customer 1066,Printer,Electronics,High,26,"$1,180.88","$20,451.54","$12,929.76","$2,203.45","$5,318.33",3.0
+ORD-10063,2025-05-19,2025,May,Q2,United Kingdom,Europe,Government,Customer 1001,Laptop Pro,Electronics,Low,23,$83.77,"$1,333.55","$1,102.10",$181.16,$50.29,2.5
+ORD-10064,2025-04-01,2025,April,Q2,Canada,North America,Enterprise,Customer 1027,Laptop Pro,Electronics,Medium,18,"$1,535.86","$20,788.27","$13,008.75","$1,830.25","$5,949.27",2.7
+ORD-10065,2025-12-29,2025,December,Q4,Australia,Oceania,Consumer,Customer 1039,Printer,Electronics,Medium,22,$781.75,"$14,167.40","$8,828.63","$2,423.55","$2,915.22",4.4
+ORD-10066,2025-01-05,2025,January,Q1,India,Asia,Government,Customer 1089,Cloud Software,Software,High,10,$689.97,"$7,341.27","$5,013.26",$439.08,"$1,888.93",3.7
+ORD-10067,2025-02-05,2025,February,Q1,United Kingdom,Europe,Consumer,Customer 1096,Laptop Pro,Electronics,High,21,"$1,169.48","$18,154.29","$15,149.57","$4,148.80","$-1,144.08",3.7
+ORD-10068,2025-03-12,2025,March,Q1,United States,North America,Small Business,Customer 1034,Office Chair,Furniture,Low,6,$865.88,"$5,451.37","$3,315.83","$1,312.79",$822.75,4.9
+ORD-10069,2025-12-20,2025,December,Q4,Australia,Oceania,Consumer,Customer 1076,Printer,Electronics,High,13,"$1,185.51","$14,490.49","$12,020.61","$1,932.87",$537.01,1.9
+ORD-10070,2025-09-10,2025,September,Q3,Germany,Europe,Government,Customer 1054,Printer,Electronics,High,5,$190.53,$978.13,$736.44,$124.26,$117.43,3.0
+ORD-10071,2025-11-18,2025,November,Q4,Germany,Europe,Government,Customer 1006,Cloud Software,Software,Low,11,$926.70,"$8,171.54","$5,039.90","$1,779.04","$1,352.60",1.4
+ORD-10072,2025-03-15,2025,March,Q1,Germany,Europe,Consumer,Customer 1040,Standing Desk,Furniture,Low,10,$919.49,"$5,532.00","$4,105.56",$479.42,$947.02,2.6
+ORD-10073,2025-09-21,2025,September,Q3,Germany,Europe,Small Business,Customer 1070,Monitor,Electronics,Medium,13,"$1,495.46","$19,314.30","$13,803.89","$3,953.91","$1,556.50",4.8
+ORD-10074,2025-05-15,2025,May,Q2,India,Asia,Government,Customer 1070,Office Chair,Furniture,Medium,14,$120.99,"$1,224.22",$907.14,$105.38,$211.70,1.3
+ORD-10075,2025-06-28,2025,June,Q2,Canada,North America,Small Business,Customer 1091,Printer,Electronics,Low,1,$757.34,$508.36,$398.71,$94.35,$15.30,4.0
+ORD-10076,2025-01-02,2025,January,Q1,United States,North America,Enterprise,Customer 1063,Laptop Pro,Electronics,High,10,"$1,031.85","$10,315.88","$7,939.67",$998.81,"$1,377.40",4.5
+ORD-10077,2025-08-14,2025,August,Q3,Germany,Europe,Enterprise,Customer 1096,Office Chair,Furniture,Medium,25,$908.15,"$21,413.37","$18,186.52","$3,396.13",$-169.28,3.0
+ORD-10078,2025-10-30,2025,October,Q4,Canada,North America,Government,Customer 1045,Office Chair,Furniture,Low,13,$174.21,"$1,599.37","$1,022.26",$372.57,$204.54,4.2
+ORD-10079,2025-08-31,2025,August,Q3,Canada,North America,Enterprise,Customer 1071,Office Chair,Furniture,High,16,$973.57,"$11,430.35","$9,181.02",$371.43,"$1,877.90",2.8
+ORD-10080,2025-02-26,2025,February,Q1,Germany,Europe,Government,Customer 1062,Standing Desk,Furniture,Low,3,$402.18,"$1,290.53",$906.95,$265.42,$118.16,2.4
+ORD-10081,2025-07-14,2025,July,Q3,India,Asia,Consumer,Customer 1086,Monitor,Electronics,High,12,$361.15,"$3,182.17","$2,532.46",$460.22,$189.49,3.0
+ORD-10082,2025-04-08,2025,April,Q2,India,Asia,Government,Customer 1093,Printer,Electronics,High,29,"$1,413.18","$38,982.41","$32,080.37","$4,178.35","$2,723.69",1.8
+ORD-10083,2025-12-19,2025,December,Q4,United Kingdom,Europe,Small Business,Customer 1084,Cloud Software,Software,Low,16,$364.68,"$3,878.89","$3,289.30",$390.07,$199.52,2.2
+ORD-10084,2025-11-18,2025,November,Q4,India,Asia,Consumer,Customer 1095,Cloud Software,Software,High,1,$759.61,$765.32,$510.09,$27.52,$227.71,2.2
+ORD-10085,2025-03-09,2025,March,Q1,Canada,North America,Consumer,Customer 1036,Monitor,Electronics,Low,21,"$1,215.44","$16,815.24","$11,993.21","$1,335.59","$3,486.44",5.0
+ORD-10086,2025-07-06,2025,July,Q3,United States,North America,Enterprise,Customer 1099,Cloud Software,Software,Medium,23,"$1,149.27","$22,680.24","$18,953.76","$3,704.17",$22.31,2.3
+ORD-10087,2025-12-10,2025,December,Q4,Germany,Europe,Government,Customer 1010,Printer,Electronics,Low,12,$912.33,"$6,761.56","$5,655.60",$287.00,$818.96,1.9
+ORD-10088,2025-11-06,2025,November,Q4,United States,North America,Consumer,Customer 1037,Cloud Software,Software,Low,1,"$1,302.85","$1,140.04",$790.30,$198.33,$151.41,4.8
+ORD-10089,2025-09-16,2025,September,Q3,India,Asia,,Customer 1073,Office Chair,Furniture,Low,25,$777.36,"$19,887.02","$16,606.70","$4,799.10","$-1,518.78",1.6
+ORD-10090,2025-08-22,2025,August,Q3,Germany,Europe,Small Business,Customer 1062,Laptop Pro,Electronics,Medium,8,"$1,015.39","$5,216.66","$3,659.35","$1,281.10",$276.21,4.9
+ORD-10091,2025-01-16,2025,January,Q1,Canada,North America,Government,Customer 1014,Monitor,Electronics,Medium,27,"$1,321.13","$26,293.74","$18,239.74","$5,903.61","$2,150.39",4.4
+ORD-10092,2025-09-28,2025,September,Q3,Germany,Europe,Small Business,Customer 1068,Cloud Software,Software,Low,11,"$1,104.26","$11,932.43","$9,416.53","$2,452.36",$63.54,3.6
+ORD-10093,2025-06-22,2025,June,Q2,India,Asia,Enterprise,Customer 1039,Laptop Pro,Electronics,Low,12,"$1,048.42","$11,373.88","$8,164.20",$693.00,"$2,516.68",2.7
+ORD-10094,2025-02-03,2025,February,Q1,United States,North America,Enterprise,Customer 1079,Cloud Software,Software,Medium,24,$685.44,"$12,443.18","$8,860.16","$3,025.38",$557.64,1.8
+ORD-10095,2025-03-31,2025,March,Q1,United Kingdom,Europe,Small Business,Customer 1099,Standing Desk,Furniture,High,4,$919.82,"$3,364.52","$2,343.49",$224.17,$796.86,1.4
+ORD-10096,2025-07-17,2025,July,Q3,India,Asia,Enterprise,Customer 1021,Office Chair,Furniture,Medium,1,$669.97,$554.30,$392.56,$121.88,$39.86,1.4
+ORD-10097,2025-09-23,2025,September,Q3,United Kingdom,Europe,Consumer,Customer 1056,Office Chair,Furniture,Low,23,"$1,206.21","$28,607.80","$18,164.65","$6,348.38","$4,094.77",2.4
+ORD-10098,2025-07-05,2025,July,Q3,India,Asia,Government,Customer 1003,Office Chair,Furniture,Medium,27,$645.86,"$13,017.11","$8,008.90","$2,122.30","$2,885.91",2.6
+ORD-10099,2025-08-12,2025,August,Q3,India,Asia,Government,Customer 1052,Monitor,Electronics,Low,29,$778.60,"$22,102.19","$17,427.54","$3,092.11","$1,582.54",4.7
+ORD-10100,2025-11-15,2025,November,Q4,Australia,Oceania,Consumer,Customer 1084,Printer,Electronics,Medium,4,"$1,223.40","$4,491.53","$3,328.79",$296.88,$865.86,3.1
+ORD-10101,2025-09-08,2025,September,Q3,Australia,Oceania,Small Business,Customer 1094,Laptop Pro,Electronics,Medium,5,$835.63,"$4,053.70","$3,113.13",$565.40,$375.17,5.0
+ORD-10102,2025-05-12,2025,May,Q2,United Kingdom,Europe,Consumer,Customer 1079,Office Chair,Furniture,Low,10,$580.57,"$4,581.46","$3,667.84",$397.87,$515.75,3.9
+ORD-10103,2025-08-23,2025,August,Q3,United Kingdom,Europe,Small Business,Customer 1029,Printer,Electronics,High,21,"$1,333.30","$26,948.22","$17,719.17","$1,319.18","$7,909.87",1.6
+ORD-10104,2025-08-07,2025,August,Q3,Australia,Oceania,Small Business,Customer 1038,Standing Desk,Furniture,High,27,$646.68,"$16,573.60","$10,912.77",$820.13,"$4,840.70",3.2
+ORD-10105,2025-02-09,2025,February,Q1,Canada,North America,Government,Customer 1099,Monitor,Electronics,Low,24,"$1,360.88","$25,924.58","$17,355.91","$5,295.60","$3,273.07",1.6
+ORD-10106,2025-01-22,2025,January,Q1,India,Asia,Government,Customer 1079,Standing Desk,Furniture,Medium,11,"$1,269.27","$8,561.84","$5,787.64","$1,987.65",$786.55,1.2
+ORD-10107,2025-08-29,2025,August,Q3,India,Asia,Small Business,Customer 1091,Laptop Pro,Electronics,Low,27,$748.82,"$21,865.04","$17,277.16","$1,150.75","$3,437.13",4.8
+ORD-10108,2025-05-22,2025,May,Q2,Canada,North America,Enterprise,Customer 1025,Laptop Pro,Electronics,High,8,"$1,157.85","$8,862.65","$6,146.65",$204.28,"$2,511.72",2.4
+ORD-10109,2025-08-07,2025,August,Q3,Canada,North America,Small Business,Customer 1037,Monitor,Electronics,Medium,4,$112.96,$317.36,$216.06,$25.59,$75.71,1.8
+ORD-10110,2025-04-28,2025,April,Q2,Australia,Oceania,Enterprise,Customer 1082,Laptop Pro,Electronics,Medium,13,$660.29,"$8,286.80","$6,290.31",$421.97,"$1,574.52",1.4
+ORD-10111,2025-03-24,2025,March,Q1,India,Asia,Government,Customer 1033,Monitor,Electronics,Low,3,"$1,384.91","$3,071.77","$1,986.34",$194.70,$890.73,3.6
+ORD-10112,2025-02-24,2025,February,Q1,United States,North America,Government,Customer 1075,Cloud Software,Software,Low,20,$952.49,"$15,899.78","$9,962.88","$2,451.19","$3,485.71",2.8
+ORD-10113,2025-05-20,2025,May,Q2,United States,North America,Consumer,Customer 1013,Cloud Software,Software,Low,29,$919.05,"$27,450.53","$21,254.49","$3,215.22","$2,980.82",1.0
+ORD-10114,2025-10-25,2025,October,Q4,Germany,Europe,Enterprise,Customer 1007,Printer,Electronics,Medium,4,"$1,083.70","$3,572.03","$2,818.73",$424.08,$329.22,3.9
+ORD-10115,2025-05-27,2025,May,Q2,Canada,North America,Government,Customer 1091,Laptop Pro,Electronics,High,4,"$1,103.61","$3,284.36","$2,213.96",$221.01,$849.39,2.0
+ORD-10116,2025-05-19,2025,May,Q2,United States,North America,Small Business,Customer 1031,Cloud Software,Software,Medium,6,$958.74,"$4,330.12","$3,286.61",$748.48,$295.03,4.1
+ORD-10117,2025-07-30,2025,July,Q3,United Kingdom,Europe,Enterprise,Customer 1019,Cloud Software,Software,Low,6,$707.77,"$2,711.50","$1,650.00",$234.78,$826.72,3.0
+ORD-10118,2025-12-24,2025,December,Q4,United Kingdom,Europe,Consumer,Customer 1026,Standing Desk,Furniture,High,16,$342.56,"$3,890.13","$2,727.29",$434.93,$727.91,3.1
+ORD-10119,2025-05-24,2025,May,Q2,India,Asia,Consumer,Customer 1001,Standing Desk,Furniture,Medium,17,$510.67,"$6,385.62","$4,754.03",$808.33,$823.26,2.8
+ORD-10120,2025-08-04,2025,August,Q3,Australia,Oceania,Small Business,Customer 1076,Monitor,Electronics,High,28,$511.10,"$9,824.14","$6,516.89","$2,240.08","$1,067.17",3.7
+ORD-10121,2025-06-10,2025,June,Q2,Germany,Europe,Small Business,Customer 1089,Laptop Pro,Electronics,Low,13,$723.35,"$5,938.65","$4,080.17",$455.27,"$1,403.21",5.0
+ORD-10122,2025-08-09,2025,August,Q3,Australia,Oceania,Government,Customer 1002,Printer,Electronics,Low,27,"$1,598.55","$35,948.44","$27,047.15","$6,661.00","$2,240.29",4.2
+ORD-10123,2025-06-12,2025,June,Q2,Australia,Oceania,Government,Customer 1060,Standing Desk,Furniture,Low,22,$602.93,"$9,380.60","$7,011.76",$855.09,"$1,513.75",1.3
+ORD-10124,2025-08-21,2025,August,Q3,Australia,Oceania,Enterprise,Customer 1037,Monitor,Electronics,High,25,$748.96,"$18,150.77","$11,590.13","$4,096.96","$2,463.68",3.0
+ORD-10125,2025-07-19,2025,July,Q3,Australia,Oceania,Enterprise,Customer 1067,Standing Desk,Furniture,Medium,6,$632.31,"$4,026.29","$3,127.00",$445.46,$453.83,1.9
+ORD-10126,2025-09-04,2025,September,Q3,Germany,Europe,Consumer,Customer 1070,Cloud Software,Software,Low,14,$955.40,"$9,851.03","$6,107.71","$1,341.58","$2,401.74",1.4
+ORD-10127,2025-12-16,2025,December,Q4,Australia,Oceania,Consumer,Customer 1073,Cloud Software,Software,Medium,27,"$1,519.76","$36,360.79","$30,631.46","$8,063.35","$-2,334.02",1.8
+ORD-10128,2025-02-25,2025,February,Q1,United States,North America,Small Business,Customer 1005,Laptop Pro,Electronics,High,22,"$1,429.17","$26,831.21","$17,456.13","$4,688.35","$4,686.73",2.0
+ORD-10129,2025-07-24,2025,July,Q3,United Kingdom,Europe,Small Business,Customer 1005,Cloud Software,Software,Medium,7,$640.79,"$2,859.77","$1,897.13",$119.26,$843.38,4.8
+ORD-10130,2025-06-10,2025,June,Q2,India,Asia,Small Business,Customer 1094,Monitor,Electronics,Medium,25,$471.03,"$7,800.69","$5,071.03",$401.52,"$2,328.14",4.0
+ORD-10131,2025-05-11,2025,May,Q2,India,Asia,Enterprise,Customer 1010,Standing Desk,Furniture,Medium,23,"$1,421.97","$34,091.68","$28,905.47","$8,450.25","$-3,264.04",4.4
+ORD-10132,2025-03-29,2025,March,Q1,Germany,Europe,Enterprise,Customer 1051,Laptop Pro,Electronics,Low,5,$820.50,"$3,434.10","$2,306.51",$91.67,"$1,035.92",3.8
+ORD-10133,2025-01-20,2025,January,Q1,Germany,Europe,Small Business,Customer 1050,Printer,Electronics,Medium,2,"$1,115.73","$2,236.60","$1,680.41",$199.51,$356.68,2.3
+ORD-10134,2025-05-27,2025,May,Q2,United Kingdom,Europe,Enterprise,Customer 1038,Cloud Software,Software,Medium,8,$172.87,$875.82,$742.40,$210.67,$-77.25,2.6
+ORD-10135,2025-10-29,2025,October,Q4,Canada,North America,Consumer,Customer 1005,Office Chair,Furniture,Low,14,"$1,394.50","$17,520.07","$14,673.36",$411.27,"$2,435.44",2.8
+ORD-10136,2025-02-05,2025,February,Q1,Australia,Oceania,Government,Customer 1017,Office Chair,Furniture,Medium,5,$541.97,"$2,798.34","$1,708.63",$159.85,$929.86,2.2
+ORD-10137,2025-05-29,2025,May,Q2,Germany,Europe,Enterprise,Customer 1050,Cloud Software,Software,Medium,1,$821.57,$849.12,$620.11,$58.65,$170.36,2.7
+ORD-10138,2025-12-20,2025,December,Q4,Germany,Europe,Small Business,Customer 1011,Monitor,Electronics,High,4,$364.95,$880.06,$660.33,$35.09,$184.64,4.1
+ORD-10139,2025-12-14,2025,December,Q4,United States,North America,Small Business,Customer 1073,Printer,Electronics,Low,10,$707.17,"$6,087.74","$4,721.64",$782.59,$583.51,1.3
+ORD-10140,2025-03-20,2025,March,Q1,Canada,North America,Small Business,Customer 1086,Monitor,Electronics,Medium,12,"$1,335.20","$12,569.61","$8,597.33","$1,964.14","$2,008.14",2.1
+ORD-10141,2025-01-03,2025,January,Q1,Germany,Europe,Small Business,Customer 1066,Cloud Software,Software,Low,10,"$1,334.47","$13,078.09","$8,918.96","$1,219.06","$2,940.07",2.9
+ORD-10142,2025-09-03,2025,September,Q3,Germany,Europe,Enterprise,Customer 1083,Cloud Software,Software,High,13,$789.45,"$6,533.43","$3,927.06",$293.94,"$2,312.43",3.7
+ORD-10143,2025-01-06,2025,January,Q1,India,Asia,Government,Customer 1062,Printer,Electronics,High,21,"$1,242.58","$19,113.03","$11,636.19","$3,947.22","$3,529.62",3.6
+ORD-10144,2025-04-20,2025,April,Q2,Australia,Oceania,Government,Customer 1069,Printer,Electronics,Medium,8,$765.42,"$6,162.07","$4,544.61","$1,263.40",$354.06,3.9
+ORD-10145,2025-07-01,2025,July,Q3,India,Asia,Consumer,Customer 1005,Office Chair,Furniture,Low,14,$634.97,"$7,420.83","$4,593.28","$1,107.80","$1,719.75",1.4
+ORD-10146,2025-11-16,2025,November,Q4,United Kingdom,Europe,Enterprise,Customer 1054,Printer,Electronics,High,22,$900.67,"$16,378.37","$10,656.10",$846.45,"$4,875.82",1.7
+ORD-10147,2025-02-03,2025,February,Q1,United States,North America,Government,Customer 1024,Printer,Electronics,Low,2,$370.06,$802.50,$548.36,$116.07,$138.07,2.2
+ORD-10148,2025-08-30,2025,August,Q3,Australia,Oceania,Small Business,Customer 1019,Printer,Electronics,Medium,28,$547.50,"$11,649.96","$7,195.22","$1,919.80","$2,534.94",2.1
+ORD-10149,2025-07-14,2025,July,Q3,United Kingdom,Europe,Enterprise,Customer 1089,Standing Desk,Furniture,Medium,29,"$1,148.05","$20,670.61","$12,561.84","$2,449.62","$5,659.15",4.0
+ORD-10150,2025-02-18,2025,February,Q1,India,Asia,Government,Customer 1082,Monitor,Electronics,Medium,9,"$1,246.59","$8,931.70","$7,428.76","$1,953.26",$-450.32,5.0
+ORD-10151,2025-11-05,2025,November,Q4,Canada,North America,Consumer,Customer 1013,Cloud Software,Software,Low,26,$147.33,"$2,592.10","$1,837.29",$284.38,$470.43,3.7
+ORD-10152,2025-11-05,2025,November,Q4,Germany,Europe,Small Business,Customer 1098,Laptop Pro,Electronics,Medium,8,"$1,188.55","$6,094.37","$3,968.78",$838.00,"$1,287.59",1.1
+ORD-10153,2025-06-26,2025,June,Q2,United Kingdom,Europe,Consumer,Customer 1053,Monitor,Electronics,Medium,27,"$1,318.84","$31,475.59","$24,460.09","$1,455.84","$5,559.66",2.2
+ORD-10154,2025-12-11,2025,December,Q4,Canada,North America,Government,Customer 1062,Office Chair,Furniture,Medium,20,$745.60,"$16,057.06","$9,672.15","$2,402.40","$3,982.51",4.2
+ORD-10155,2025-08-10,2025,August,Q3,United Kingdom,Europe,Enterprise,Customer 1005,Office Chair,Furniture,Medium,8,$156.18,"$1,111.63",$735.07,$218.19,$158.37,4.7
+ORD-10156,2025-11-26,2025,November,Q4,Canada,North America,Small Business,Customer 1088,Cloud Software,Software,Low,2,"$1,111.69","$2,053.42","$1,725.26",$386.43,$-58.27,3.4
+ORD-10157,2025-12-17,2025,December,Q4,Germany,Europe,Consumer,Customer 1093,Standing Desk,Furniture,Low,12,$439.09,"$4,014.06","$3,309.28",$317.53,$387.25,2.4
+ORD-10158,2025-07-27,2025,July,Q3,United States,North America,Consumer,Customer 1076,Printer,Electronics,Medium,22,"$1,050.77","$20,471.47","$15,537.46","$5,079.57",$-145.56,2.4
+ORD-10159,2025-04-13,2025,April,Q2,India,Asia,Small Business,Customer 1017,Laptop Pro,Electronics,High,7,$640.00,"$4,373.03","$2,725.71",$811.57,$835.75,3.5
+ORD-10160,2025-02-23,2025,February,Q1,Australia,Oceania,Government,Customer 1053,Laptop Pro,Electronics,Low,15,"$1,041.23","$13,972.93","$9,494.78","$1,641.30","$2,836.85",4.5
+ORD-10161,2025-07-25,2025,July,Q3,Canada,North America,Government,Customer 1041,Printer,Electronics,Low,4,$457.53,"$1,832.66","$1,112.39",$211.54,$508.73,2.4
+ORD-10162,2025-03-12,2025,March,Q1,Germany,Europe,Small Business,Customer 1039,Office Chair,Furniture,Medium,13,$793.87,"$9,032.70","$5,914.59","$1,799.72","$1,318.39",1.8
+ORD-10163,2025-10-01,2025,October,Q4,United Kingdom,Europe,Small Business,Customer 1055,Standing Desk,Furniture,Low,1,$868.00,$606.79,$367.93,$36.65,$202.21,1.0
+ORD-10164,2025-12-05,2025,December,Q4,Canada,North America,Government,Customer 1071,Laptop Pro,Electronics,Low,29,"$1,031.76","$26,670.51","$16,843.52","$4,457.02","$5,369.97",1.5
+ORD-10165,2025-03-31,2025,March,Q1,United Kingdom,Europe,Consumer,Customer 1072,Cloud Software,Software,High,15,$372.88,"$4,728.87","$3,585.92",$876.42,$266.53,4.4
+ORD-10166,2025-07-21,2025,July,Q3,United States,North America,Enterprise,Customer 1024,Laptop Pro,Electronics,Medium,25,"$1,541.56","$26,320.89","$16,453.47","$3,652.24","$6,215.18",3.5
+ORD-10167,2025-01-18,2025,January,Q1,Germany,Europe,Enterprise,Customer 1093,Standing Desk,Furniture,High,4,$505.27,"$1,838.34","$1,174.59",$405.97,$257.78,5.0
+ORD-10168,2025-03-07,2025,March,Q1,Australia,Oceania,Enterprise,Customer 1044,Laptop Pro,Electronics,High,5,$531.27,"$2,678.88","$2,211.96",$342.32,$124.60,1.3
+ORD-10169,2025-05-18,2025,May,Q2,United States,North America,Government,Customer 1073,Cloud Software,Software,Medium,6,$454.72,"$1,821.27","$1,245.50",$231.17,$344.60,2.5
+ORD-10170,2025-11-19,2025,November,Q4,Australia,Oceania,Consumer,Customer 1086,Laptop Pro,Electronics,Medium,17,$163.91,"$2,431.12","$1,661.06",$207.80,$562.26,4.2
+ORD-10171,2025-12-20,2025,December,Q4,Canada,North America,Small Business,Customer 1035,Office Chair,Furniture,Low,25,$711.30,"$17,192.90","$10,687.71","$3,979.39","$2,525.80",3.6
+ORD-10172,2025-08-23,2025,August,Q3,United States,North America,Government,Customer 1085,Standing Desk,Furniture,Low,18,"$1,248.63","$18,014.18","$14,393.02","$1,670.67","$1,950.49",1.3
+ORD-10173,2025-08-01,2025,August,Q3,Australia,Oceania,Small Business,Customer 1008,Office Chair,Furniture,Low,15,"$1,152.73","$12,709.25","$9,774.61","$2,286.55",$648.09,2.6
+ORD-10174,2025-07-27,2025,July,Q3,Australia,Oceania,Consumer,Customer 1030,Printer,Electronics,Medium,28,$361.18,"$7,950.27","$5,857.63",$907.53,"$1,185.11",3.6
+ORD-10175,2025-01-23,2025,January,Q1,Australia,Oceania,Small Business,Customer 1071,Standing Desk,Furniture,Medium,6,$270.88,"$1,415.37","$1,067.87",$332.82,$14.68,3.8
+ORD-10176,2025-05-18,2025,May,Q2,India,Asia,Government,Customer 1075,Printer,Electronics,Low,5,$555.00,"$2,617.74","$1,636.34",$623.10,$358.30,2.8
+ORD-10177,2025-12-25,2025,December,Q4,Australia,Oceania,Government,Customer 1097,Office Chair,Furniture,Low,20,"$1,243.11","$21,868.48","$14,544.21",$588.44,"$6,735.83",1.8
+ORD-10178,2025-05-30,2025,May,Q2,India,Asia,Government,Customer 1042,Office Chair,Furniture,High,25,$811.64,"$13,260.42","$9,891.08","$3,298.43",$70.91,4.9
+ORD-10179,2025-03-19,2025,March,Q1,United States,North America,Small Business,Customer 1002,Monitor,Electronics,Low,8,"$1,481.70","$11,959.61","$10,022.85","$1,903.20",$33.56,2.9
+ORD-10180,2025-03-29,2025,March,Q1,India,Asia,Small Business,Customer 1044,Cloud Software,Software,Low,8,"$1,070.83","$9,097.17","$7,316.70",$336.47,"$1,444.00",3.9
+ORD-10181,2025-09-18,2025,September,Q3,India,Asia,Consumer,Customer 1077,Standing Desk,Furniture,Low,16,"$1,016.20","$10,578.99","$8,041.95","$1,420.94","$1,116.10",3.1
+ORD-10006,2025-10-11,2025,October,Q4,Australia,Oceania,Consumer,Customer 1047,Cloud Software,Software,Medium,26,"$1,277.85","$28,061.86","$19,169.19","$5,034.48","$3,858.19",4.9

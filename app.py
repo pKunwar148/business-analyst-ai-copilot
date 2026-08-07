@@ -1,23 +1,80 @@
-import streamlit as st
+import os
+from pathlib import Path
+
 import pandas as pd
+import streamlit as st
 
 from src.copilot_graph import run_copilot
 from src.kpi_mapping_agent import format_kpi_value
 
+SAMPLE_CSV = Path(__file__).parent / "sample_data" / "business_sample_data.csv"
 
-st.set_page_config(
-    page_title="Business Analyst AI Copilot",
-    layout="wide"
-)
+st.set_page_config(page_title="Business Analyst AI Copilot", layout="wide")
 
-st.title("Business Analyst AI Copilot")
 
-st.markdown(
+# --------------------------------------------------------------------- keys
+
+
+def configure_api_keys():
+    """Resolve credentials from Streamlit secrets, then the sidebar.
+
+    Secrets power the hosted demo. The sidebar lets a visitor supply their own
+    key so the demo does not stop working when the shared quota is exhausted.
     """
-    Upload a CSV file and describe what you want to analyze.  
-    The copilot will use a LangGraph multi-agent workflow to understand the requirement, profile the data, detect KPIs, generate insights, detect anomalies, and create recommendations.
+    for name in ("GOOGLE_API_KEY", "GITHUB_TOKEN", "GEMINI_MODEL", "GITHUB_MODEL"):
+        try:
+            if name in st.secrets and not os.getenv(name):
+                os.environ[name] = str(st.secrets[name])
+        except Exception:
+            pass
+
+    with st.sidebar:
+        st.header("LLM settings")
+
+        user_key = st.text_input(
+            "Gemini API key (optional)",
+            type="password",
+            help="Leave blank to use the shared demo key. Get one free at aistudio.google.com.",
+        )
+
+        if user_key:
+            os.environ["GOOGLE_API_KEY"] = user_key.strip()
+
+        github_token = st.text_input(
+            "GitHub token (optional fallback)",
+            type="password",
+            help="Enables OpenAI models via GitHub Models if Gemini is unavailable.",
+        )
+
+        if github_token:
+            os.environ["GITHUB_TOKEN"] = github_token.strip()
+
+        available = []
+
+        if os.getenv("GOOGLE_API_KEY"):
+            available.append("Gemini")
+
+        if os.getenv("GITHUB_TOKEN"):
+            available.append("GitHub Models")
+
+        if available:
+            st.success("Available: " + ", ".join(available))
+        else:
+            st.info("No LLM key found. The app will run with rule-based recommendations.")
+
+    return bool(available)
+
+
+# ----------------------------------------------------------------- displays
+
+
+def md(text):
+    """Escape dollar signs before writing generated text.
+
+    Streamlit renders text between two $ symbols as LaTeX, which mangled any
+    sentence containing two currency amounts.
     """
-)
+    return str(text).replace("$", "\\$")
 
 
 def show_column_list(title, columns, empty_message):
@@ -25,33 +82,130 @@ def show_column_list(title, columns, empty_message):
 
     if columns:
         for col in columns:
-            st.write(f"• {col}")
+            st.write(f"• {md(col)}")
     else:
         st.info(empty_message)
 
 
+def show_triage(triage_result):
+    st.error("This dataset is not ready for automated analysis.")
+
+    st.markdown("**Why**")
+    for reason in triage_result.get("reasons", []):
+        st.write(f"• {md(reason)}")
+
+    st.markdown("**How to fix it**")
+    for suggestion in triage_result.get("suggestions", []):
+        st.write(f"• {md(suggestion)}")
+
+    with st.expander("Columns detected in the file"):
+        st.write(", ".join(triage_result.get("columns_seen", [])) or "None")
+
+
+def show_supervisor_trace(result):
+    """The real execution trace, not a hardcoded list."""
+    st.subheader("Supervisor Trace")
+
+    plan = result.get("plan", [])
+    completed = result.get("completed_agents", [])
+    critique = result.get("critique", {})
+
+    cols = st.columns(3)
+    cols[0].metric("Specialists Planned", len(plan))
+    cols[1].metric("Specialists Run", len(completed))
+    cols[2].metric("Revision Rounds", result.get("revision_count", 0))
+
+    with st.expander("Step-by-step dispatch log"):
+        for line in result.get("supervisor_log", []):
+            st.write(f"• {md(line)}")
+
+    if critique:
+        st.markdown("**Critic verdict**")
+
+        if critique.get("reviewer") == "limit":
+            st.info(md(critique.get("assessment", "Revision limit reached.")))
+        elif critique.get("satisfied"):
+            st.success(md(critique.get("assessment", "Analysis accepted.")))
+        else:
+            st.warning(md(critique.get("assessment", "Gaps remain.")))
+
+        for gap in critique.get("gaps", []):
+            st.write(f"• Gap identified: {md(gap)}")
+
+
+def show_root_cause(root_cause_result):
+    if not root_cause_result.get("root_cause_available"):
+        return
+
+    st.subheader("Root Cause Agent")
+
+    if root_cause_result.get("summary"):
+        st.write(md(root_cause_result["summary"]))
+
+    for hypothesis in root_cause_result.get("hypotheses", []):
+        with st.container(border=True):
+            st.markdown(f"**{md(hypothesis.get('cause', 'Unnamed hypothesis'))}**")
+
+            cols = st.columns([1, 3])
+            cols[0].write(f"Confidence: {hypothesis.get('confidence', 'Unknown')}")
+            cols[1].write(f"Evidence: {md(hypothesis.get('evidence', 'Not stated'))}")
+
+            if hypothesis.get("how_to_verify"):
+                st.caption(f"How to verify: {md(hypothesis['how_to_verify'])}")
+
+    if root_cause_result.get("data_gaps"):
+        st.markdown("**Data that would sharpen this**")
+        for gap in root_cause_result["data_gaps"]:
+            st.write(f"• {md(gap)}")
+
+
+def show_explorer(explorer_result):
+    if not explorer_result.get("explorer_available"):
+        return
+
+    st.subheader("Explorer Agent (tool-using)")
+    st.caption(f"Driven by {explorer_result.get('explorer')}.")
+
+    for index, step in enumerate(explorer_result.get("steps", []), start=1):
+        with st.expander(f"Step {index}: called `{step['tool']}`"):
+            if step.get("why"):
+                st.write(f"Reason: {step['why']}")
+
+            st.write("Arguments:")
+            st.json(step.get("arguments", {}))
+            st.write("Result:")
+            st.json(step.get("result", {}))
+
+    if explorer_result.get("findings"):
+        st.markdown("**Findings**")
+        for finding in explorer_result["findings"]:
+            st.write(f"• {md(finding)}")
+
+
 def show_requirement_results(requirement_result):
     st.subheader("Requirement Understanding Agent")
+    st.caption(f"Interpreted by {requirement_result.get('interpreter', 'unknown')}.")
+
+    if requirement_result.get("interpretation"):
+        st.info(md(requirement_result["interpretation"]))
+
+    if requirement_result.get("implied_question"):
+        st.write(f"**Implied Question:** {md(requirement_result['implied_question'])}")
 
     st.write(f"**Business Goal:** {requirement_result['business_goal']}")
     st.write(f"**Domain:** {requirement_result['domain']}")
 
-    show_column_list(
-        "Focus Areas",
-        requirement_result["focus_areas"],
-        "No specific focus area detected."
-    )
+    if requirement_result.get("priority"):
+        st.write(f"**Priority:** {requirement_result['priority']}")
 
-    show_column_list(
-        "Suggested KPI Intent",
-        requirement_result["suggested_kpi_intent"],
-        "No KPI intent detected."
-    )
+    show_column_list("Focus Areas", requirement_result["focus_areas"], "No specific focus area detected.")
+    show_column_list("Suggested KPI Intent", requirement_result["suggested_kpi_intent"], "No KPI intent detected.")
 
     st.markdown("**Missing Information**")
+
     if requirement_result["missing_information"]:
         for item in requirement_result["missing_information"]:
-            st.warning(item)
+            st.warning(md(item))
     else:
         st.success("Requirement has enough context for initial analysis.")
 
@@ -59,65 +213,26 @@ def show_requirement_results(requirement_result):
 def show_dataset_summary(profile):
     st.subheader("Dataset Summary")
 
-    col1, col2, col3, col4, col5 = st.columns(5)
-
-    col1.metric("Rows", profile["rows"])
-    col2.metric("Columns", profile["columns"])
-    col3.metric("Duplicate Rows", profile["duplicate_rows"])
-    col4.metric("Missing Values", profile["missing_values_total"])
-    col5.metric("Readiness Score", f"{profile['data_readiness_score']}/100")
+    cols = st.columns(5)
+    cols[0].metric("Rows", profile["rows"])
+    cols[1].metric("Columns", profile["columns"])
+    cols[2].metric("Duplicate Rows", profile["duplicate_rows"])
+    cols[3].metric("Missing Values", profile["missing_values_total"])
+    cols[4].metric("Readiness Score", f"{profile['data_readiness_score']}/100")
 
 
 def show_data_structure(profile):
     st.subheader("Data Structure Summary")
 
-    col1, col2 = st.columns(2)
+    left, right = st.columns(2)
 
-    with col1:
-        show_column_list(
-            "Measures / Numeric Columns",
-            profile["numeric_columns"],
-            "No numeric columns detected."
-        )
+    with left:
+        show_column_list("Measures / Numeric Columns", profile["numeric_columns"], "No numeric columns detected.")
+        show_column_list("Date Columns", profile["date_columns"], "No date columns detected.")
 
-        show_column_list(
-            "Date Columns",
-            profile["date_columns"],
-            "No date columns detected."
-        )
-
-    with col2:
-        show_column_list(
-            "Dimensions / Categorical Columns",
-            profile["categorical_columns"],
-            "No categorical columns detected."
-        )
-
-        show_column_list(
-            "Time Hierarchy Columns",
-            profile["time_columns"],
-            "No time hierarchy columns detected."
-        )
-
-
-def show_business_recommendations(profile):
-    st.subheader("Business Analysis Recommendations")
-
-    col1, col2 = st.columns(2)
-
-    with col1:
-        show_column_list(
-            "Possible KPI Columns",
-            profile["possible_kpi_columns"],
-            "No KPI columns detected."
-        )
-
-    with col2:
-        show_column_list(
-            "Possible Dimension Columns",
-            profile["possible_dimension_columns"],
-            "No dimension columns detected."
-        )
+    with right:
+        show_column_list("Dimensions / Categorical Columns", profile["categorical_columns"], "No categorical columns detected.")
+        show_column_list("Time Hierarchy Columns", profile["time_columns"], "No time hierarchy columns detected.")
 
 
 def show_data_quality(profile):
@@ -125,14 +240,13 @@ def show_data_quality(profile):
 
     if profile["warnings"]:
         for warning in profile["warnings"]:
-            st.info(warning)
+            st.info(md(warning))
     else:
         st.success("No major data quality issues detected.")
 
 
 def show_kpi_results(kpi_result):
     st.subheader("KPI Mapping Agent")
-
     st.write(f"**Total KPIs Detected:** {kpi_result['total_kpis_detected']}")
 
     if not kpi_result["kpis"]:
@@ -146,70 +260,134 @@ def show_kpi_results(kpi_result):
             if kpi.get("requirement_match"):
                 st.success("Recommended based on your business requirement")
 
-            col1, col2, col3 = st.columns(3)
-
-            col1.metric("Value", format_kpi_value(kpi))
-            col2.write(f"**Type:** {kpi['type']}")
-            col3.write(f"**Column:** {kpi['column']}")
+            cols = st.columns(3)
+            cols[0].metric("Value", format_kpi_value(kpi))
+            cols[1].write(f"**Type:** {kpi['type']}")
+            cols[2].write(f"**Column:** {kpi['column']}")
 
             st.write(f"**Calculation:** `{kpi['calculation']}`")
-            st.write(kpi["description"])
+            st.write(md(kpi["description"]))
+
+
+def _fmt(value, currency):
+    if value is None:
+        return "n/a"
+
+    return f"${value:,.0f}" if currency else f"{value:,.0f}"
+
+
+def show_trend_results(trend_result):
+    """Cards first, then at most three short lines per metric.
+
+    The previous version printed twelve dense sentences in one block, which
+    buried the one number a reader actually wants: the direction of travel.
+    """
+    st.subheader("Trend Analysis Agent")
+
+    if not trend_result.get("trend_available"):
+        st.info(md(trend_result.get("note", "No trend analysis available.")))
+        return
+
+    st.caption(f"Computed by {trend_result['period_type']}.")
+
+    summaries = trend_result.get("summaries", [])
+    series = trend_result.get("series", {})
+
+    if not summaries:
+        for item in trend_result.get("trend_insights", []):
+            st.write(f"• {md(item)}")
+        return
+
+    tabs = st.tabs([s["metric"] for s in summaries])
+
+    for tab, summary in zip(tabs, summaries):
+        with tab:
+            currency = summary["currency"]
+            change = summary["overall_change_pct"]
+            half = summary["half_over_half_pct"]
+
+            cols = st.columns(3)
+
+            cols[0].metric(
+                f"{summary['first_period']} to {summary['last_period']}",
+                _fmt(summary["last_value"], currency),
+                f"{change:+.1f}%" if change is not None else None,
+            )
+            cols[1].metric("Peak", _fmt(summary["peak_value"], currency), summary["peak_period"], delta_color="off")
+            cols[2].metric("Low", _fmt(summary["trough_value"], currency), summary["trough_period"], delta_color="off")
+
+            data = series.get(summary["metric"])
+
+            if data:
+                st.line_chart(
+                    pd.DataFrame({summary["metric"]: data["values"]}, index=data["periods"])
+                )
+
+            if half is not None:
+                direction = "strengthening" if half > 0 else "weakening"
+                st.write(
+                    f"• Second half of the period ran **{abs(half):.1f}% "
+                    f"{'above' if half > 0 else 'below'}** the first half, "
+                    f"indicating a {direction} trend."
+                )
+
+            if summary["biggest_move_period"] and summary["biggest_move_pct"] is not None:
+                move = summary["biggest_move_pct"]
+                st.write(
+                    f"• Sharpest movement in **{summary['biggest_move_period']}**, "
+                    f"{'up' if move > 0 else 'down'} {abs(move):.1f}% on the "
+                    f"previous {summary['period_type']}."
+                )
+
+            st.caption(
+                "Start and end points are single periods and can be noisy. "
+                "The half-over-half comparison is the more reliable signal."
+            )
 
 
 def show_analysis_results(analysis_result):
     st.subheader("Business Insights Agent")
 
     st.markdown("**Executive Summary**")
-    if analysis_result["summary"]:
-        for item in analysis_result["summary"]:
-            st.write(f"• {item}")
-    else:
-        st.info("No summary insights generated.")
+    for item in analysis_result["summary"] or ["No summary insights generated."]:
+        st.write(f"• {md(item)}")
 
     st.markdown("**Dimension-Level Insights**")
-    if analysis_result["dimension_insights"]:
-        for item in analysis_result["dimension_insights"]:
-            st.write(f"• {item}")
-    else:
-        st.info("No dimension-level insights generated.")
+    for item in analysis_result["dimension_insights"] or ["No dimension-level insights generated."]:
+        st.write(f"• {md(item)}")
+
+    if analysis_result.get("data_coverage_notes"):
+        st.markdown("**Data Coverage Notes**")
+        for item in analysis_result["data_coverage_notes"]:
+            st.info(md(item))
 
     st.markdown("**Risk / Attention Areas**")
+
     if analysis_result["risk_observations"]:
         for item in analysis_result["risk_observations"]:
-            st.warning(item)
+            st.warning(md(item))
     else:
         st.success("No major risk observations detected.")
 
 
 def show_anomaly_results(anomaly_result):
     st.subheader("Anomaly Detection Agent")
+    st.metric("Total Anomalies Detected", anomaly_result.get("total_anomalies_detected", 0))
 
-    st.metric(
-        "Total Anomalies Detected",
-        anomaly_result.get("total_anomalies_detected", 0)
-    )
+    sections = [
+        ("Potential Numeric Outliers", "numeric_anomalies", st.warning, "No major numeric outliers detected."),
+        ("Business Anomalies", "business_anomalies", st.warning, "No major business anomalies detected."),
+        ("Data Quality Anomalies", "data_quality_anomalies", st.info, "No major data quality anomalies detected."),
+    ]
 
-    st.markdown("**Potential Numeric Outliers**")
-    if anomaly_result.get("numeric_anomalies"):
-        for item in anomaly_result["numeric_anomalies"]:
-            st.warning(item)
-    else:
-        st.success("No major numeric outliers detected.")
+    for title, key, renderer, empty_message in sections:
+        st.markdown(f"**{title}**")
 
-    st.markdown("**Business Anomalies**")
-    if anomaly_result.get("business_anomalies"):
-        for item in anomaly_result["business_anomalies"]:
-            st.warning(item)
-    else:
-        st.success("No major business anomalies detected.")
-
-    st.markdown("**Data Quality Anomalies**")
-    if anomaly_result.get("data_quality_anomalies"):
-        for item in anomaly_result["data_quality_anomalies"]:
-            st.info(item)
-    else:
-        st.success("No major data quality anomalies detected.")
-
+        if anomaly_result.get(key):
+            for item in anomaly_result[key]:
+                renderer(md(item))
+        else:
+            st.success(empty_message)
 
 
 def show_recommendation_results(recommendation_result):
@@ -217,98 +395,201 @@ def show_recommendation_results(recommendation_result):
 
     source = recommendation_result.get("source", "Unknown source")
 
-    if source == "LLM Recommendation Agent":
+    if recommendation_result.get("llm_output"):
         st.success(f"Source: {source}")
     else:
         st.info(f"Source: {source}")
 
     st.markdown("### Rule-Based Recommendations")
-
-    if recommendation_result.get("recommendations"):
-        for item in recommendation_result["recommendations"]:
-            st.write(f"• {item}")
-    else:
-        st.info("No rule-based recommendations generated.")
+    for item in recommendation_result.get("recommendations", []):
+        st.write(f"• {md(item)}")
 
     llm_output = recommendation_result.get("llm_output")
 
     if llm_output:
         st.markdown("### LLM-Generated Business Recommendations")
-
         with st.container(border=True):
-            st.markdown(llm_output)
+            st.markdown(md(llm_output))
     else:
         st.info(
-            "No LLM output shown. This usually means the API key is not available or the app is using rule-based fallback."
+            "No LLM output. Add a Gemini key or GitHub token in the sidebar to "
+            "enable AI-generated recommendations."
         )
 
+        if recommendation_result.get("llm_errors"):
+            with st.expander("Provider attempts"):
+                for error in recommendation_result["llm_errors"]:
+                    st.write(f"• {error}")
+
+
+def render_report(result, original_df):
+    if result.get("data_usable") is False:
+        show_triage(result["triage_result"])
+        show_dataset_summary(result["profile"])
+        show_recommendation_results(result["recommendation_result"])
+        return
+
+    show_supervisor_trace(result)
+    show_requirement_results(result["requirement_result"])
+    show_dataset_summary(result["profile"])
+    show_data_structure(result["profile"])
+    show_data_quality(result["profile"])
+
+    with st.expander("Preview Cleaned Data"):
+        st.dataframe(result["cleaned_df"].head(), use_container_width=True)
+
+    show_kpi_results(result["kpi_result"])
+    show_trend_results(result["trend_result"])
+    show_analysis_results(result["analysis_result"])
+    show_anomaly_results(result["anomaly_result"])
+    show_root_cause(result.get("root_cause_result", {}))
+    show_explorer(result.get("explorer_result", {}))
+    show_recommendation_results(result["recommendation_result"])
+
+
+# --------------------------------------------------------------------- main
+
+configure_api_keys()
+
+st.title("Business Analyst AI Copilot")
+st.markdown(
+    "Upload a CSV and describe what you want to analyze. A supervisor agent "
+    "plans which specialists to run, dispatches them, and a critic agent "
+    "reviews the result and can send work back for another pass."
+)
 
 business_requirement = st.text_area(
     "Enter your business requirement",
-    placeholder="Example: I want to analyze sales performance by country, product, and discount band."
+    value="I want to analyze sales performance, profit margin, and discount impact by country, product, and customer segment over time.",
 )
 
 uploaded_file = st.file_uploader("Upload CSV File", type=["csv"])
 
-if uploaded_file is not None:
-    try:
-        df = pd.read_csv(uploaded_file)
-        df.columns = df.columns.astype(str).str.strip()
+use_sample = False
 
-        st.subheader("Data Preview")
+if uploaded_file is None and SAMPLE_CSV.exists():
+    use_sample = st.checkbox("Use the bundled sample dataset instead", value=False)
+
+df = None
+
+if uploaded_file is not None:
+    df = pd.read_csv(uploaded_file)
+elif use_sample:
+    df = pd.read_csv(SAMPLE_CSV)
+
+if df is not None:
+    df.columns = df.columns.astype(str).str.strip()
+
+    if st.session_state.get("dataset_signature") != tuple(df.columns):
+        st.session_state["dataset_signature"] = tuple(df.columns)
+        st.session_state["history"] = []
+        st.session_state["last_result"] = None
+
+    st.session_state.setdefault("history", [])
+    st.session_state.setdefault("last_result", None)
+
+    with st.expander("Data Preview"):
         st.dataframe(df.head(), use_container_width=True)
 
-        if st.button("Run AI Copilot"):
-            if not business_requirement.strip():
-                st.error("Please enter a business requirement before running the copilot.")
-            else:
-                with st.spinner("Running LangGraph AI Copilot workflow..."):
-                    copilot_result = run_copilot(
-                        df,
-                        business_requirement
-                    )
+    cols = st.columns([3, 1])
 
-                    st.success("LangGraph workflow completed successfully.")
+    run_clicked = cols[0].button("Run AI Copilot", type="primary", use_container_width=True)
 
-                    with st.expander("Workflow Trace"):
-                       st.write("1. Requirement Understanding Agent")
-                       st.write("2. Data Profiling Agent")
-                       st.write("3. KPI Mapping Agent")
-                       st.write("4. Business Insights Agent")
-                       st.write("5. Anomaly Detection Agent")
-                       st.write("6. Recommendation Agent")
+    if cols[1].button("Clear conversation", use_container_width=True):
+        st.session_state["history"] = []
+        st.session_state["last_result"] = None
+        st.rerun()
 
-                requirement_result = copilot_result["requirement_result"]
-                profile = copilot_result["profile"]
-                cleaned_df = copilot_result["cleaned_df"]
-                kpi_result = copilot_result["kpi_result"]
-                analysis_result = copilot_result["analysis_result"]
-                anomaly_result = copilot_result["anomaly_result"]
-                recommendation_result = copilot_result["recommendation_result"]
+    follow_up = None
 
-                show_requirement_results(requirement_result)
+    if st.session_state["last_result"] is not None:
+        st.divider()
+        st.caption(
+            "Ask a follow-up. The supervisor sees the previous findings and "
+            "plans only the additional work needed."
+        )
+        follow_up = st.chat_input("Follow-up question, e.g. 'now compare that to Europe'")
 
-                show_dataset_summary(profile)
-                show_data_structure(profile)
-                show_business_recommendations(profile)
-                show_data_quality(profile)
+    question = None
+    previous = None
 
-                with st.expander("Debug: Original vs Cleaned Data Types"):
-                    debug_df = pd.DataFrame({
-                        "Column": cleaned_df.columns,
-                        "Original Type": [str(df[col].dtype) for col in df.columns],
-                        "Cleaned Type": [str(cleaned_df[col].dtype) for col in cleaned_df.columns]
-                    })
-                    st.dataframe(debug_df, use_container_width=True)
+    if run_clicked:
+        if not business_requirement.strip():
+            st.error("Please enter a business requirement before running the copilot.")
+        else:
+            question = business_requirement
+            st.session_state["history"] = []
+    elif follow_up:
+        question = follow_up
+        previous = st.session_state["last_result"]
 
-                with st.expander("Preview Cleaned Data"):
-                    st.dataframe(cleaned_df.head(), use_container_width=True)
+    if question:
+        try:
+            with st.status("Running the copilot...", expanded=True) as status:
+                st.write("Interpreting the request and planning specialists...")
 
-                show_kpi_results(kpi_result)
-                show_analysis_results(analysis_result)
-                show_anomaly_results(anomaly_result)
-                show_recommendation_results(recommendation_result)
+                result = run_copilot(
+                    df,
+                    question,
+                    conversation_history=st.session_state["history"],
+                    previous_result=previous,
+                )
 
-    except Exception as e:
-        st.error("There was an issue running the AI Copilot.")
-        st.exception(e)
+                ran = ", ".join(result.get("completed_agents", [])) or "none"
+                status.update(
+                    label=f"Done. Specialists run: {ran}", state="complete", expanded=False
+                )
+
+            answer = (
+                result.get("recommendation_result", {}).get("llm_output")
+                or "\n".join(
+                    f"• {r}" for r in result.get("recommendation_result", {}).get("recommendations", [])
+                )
+                or "No answer produced."
+            )
+
+            # Store the FULL answer. Truncating to 600 characters meant earlier
+            # turns effectively disappeared from the conversation.
+            st.session_state["history"] = st.session_state["history"] + [
+                {"role": "user", "content": question},
+                {
+                    "role": "assistant",
+                    "content": answer,
+                    "agents": result.get("completed_agents", []),
+                },
+            ]
+            st.session_state["last_result"] = result
+
+        except Exception as exc:
+            st.error("There was an issue running the AI Copilot.")
+            st.exception(exc)
+
+    result = st.session_state.get("last_result")
+
+    if result:
+        history = st.session_state["history"]
+
+        if len(history) > 2:
+            st.subheader("Conversation")
+
+            # Every turn except the newest, which is rendered in full below.
+            for turn in history[:-2]:
+                with st.chat_message(turn["role"]):
+                    if turn["role"] == "assistant" and turn.get("agents"):
+                        st.caption(f"Specialists run: {', '.join(turn['agents'])}")
+
+                    st.markdown(md(turn["content"]))
+
+            st.divider()
+            st.caption("Latest answer")
+
+        if result.get("data_usable") is False:
+            path = "profiling -> triage -> report"
+        else:
+            path = " -> ".join(
+                ["supervisor"] + result.get("completed_agents", []) + ["critic", "report"]
+            )
+
+        st.success(f"Workflow completed. Path taken: {path}")
+
+        render_report(result, df)

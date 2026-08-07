@@ -7,6 +7,8 @@ from pandas.api.types import (
     is_datetime64_any_dtype
 )
 
+from src.utils import matches_keyword
+
 
 def make_unique_column_names(columns):
     seen = {}
@@ -39,8 +41,12 @@ def clean_column_names(df):
 
 
 def should_skip_numeric_conversion(column_name):
-    col_lower = column_name.lower()
+    """Columns that look numeric but should stay categorical.
 
+    Uses whole-word matching. Substring matching previously skipped
+    "Product Cost" because "product" appeared inside it, and "Paid Amount"
+    because "id" appeared inside "Paid".
+    """
     skip_keywords = [
          "id",
          "code",
@@ -52,18 +58,18 @@ def should_skip_numeric_conversion(column_name):
          "month",
          "quarter",
          "date",
-         "number",
-         "no.",
          "name",
          "customer",
          "segment",
          "category",
-         "product",
          "region",
-         "country"
+         "country",
+         "band",
+         "type",
+         "status"
     ]
 
-    return any(keyword in col_lower for keyword in skip_keywords)
+    return matches_keyword(column_name, skip_keywords)
 
 
 def convert_numeric_like_columns(df):
@@ -121,13 +127,11 @@ def detect_date_columns(df):
     ]
 
     for col in df.columns:
-        col_lower = col.lower()
-
         if is_datetime64_any_dtype(df[col]):
             date_columns.append(col)
             continue
 
-        if any(keyword in col_lower for keyword in date_keywords):
+        if matches_keyword(col, date_keywords):
             converted = pd.to_datetime(df[col], errors="coerce")
             valid_ratio = converted.notna().mean()
 
@@ -150,9 +154,7 @@ def detect_time_columns(df):
     time_columns = []
 
     for col in df.columns:
-        col_lower = col.lower()
-
-        if any(keyword in col_lower for keyword in time_keywords):
+        if matches_keyword(col, time_keywords):
             time_columns.append(col)
 
     return time_columns
@@ -209,9 +211,7 @@ def detect_possible_kpi_columns(df, numeric_columns):
     possible_kpis = []
 
     for col in numeric_columns:
-        col_lower = col.lower()
-
-        if any(keyword in col_lower for keyword in kpi_keywords):
+        if matches_keyword(col, kpi_keywords):
             possible_kpis.append(col)
 
     return possible_kpis
@@ -243,9 +243,7 @@ def detect_possible_dimension_columns(df, numeric_columns):
         if col in numeric_columns:
             continue
 
-        col_lower = col.lower()
-
-        if any(keyword in col_lower for keyword in dimension_keywords):
+        if matches_keyword(col, dimension_keywords):
             dimensions.append(col)
 
     return dimensions

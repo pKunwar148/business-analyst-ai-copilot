@@ -1,77 +1,148 @@
-import numpy as np
+"""KPI Mapping Agent.
+
+Restructured versus the original. Previously a KPI's name was defined in
+add_basic_kpis and then matched again by string in a long if/elif chain inside
+calculate_kpi_values. Renaming a KPI silently produced value=None.
+
+Now each rule carries its own compute function, so definition and computation
+cannot drift apart, and adding a KPI means adding one dict entry.
+"""
+
+from src.utils import find_column, format_number, format_percent, safe_divide, is_finite
+
+CURRENCY = "currency"
+PERCENT = "percent"
+PLAIN = "plain"
 
 
-def find_column(columns, keywords):
-    for col in columns:
-        col_lower = col.lower()
+BASIC_KPI_RULES = [
+    {
+        "name": "Total Sales",
+        "keywords": ["sales", "revenue"],
+        "aggregation": "SUM",
+        "compute": lambda s: s.sum(),
+        "unit": CURRENCY,
+        "description": "Total revenue or sales generated.",
+    },
+    {
+        "name": "Total Profit",
+        "keywords": ["profit"],
+        "aggregation": "SUM",
+        "compute": lambda s: s.sum(),
+        "unit": CURRENCY,
+        "description": "Total profit generated.",
+    },
+    {
+        "name": "Total Cost",
+        "keywords": ["cost", "cogs", "expense"],
+        "aggregation": "SUM",
+        "compute": lambda s: s.sum(),
+        "unit": CURRENCY,
+        "description": "Total cost, expense, or cost of goods sold.",
+    },
+    {
+        "name": "Total Units Sold",
+        "keywords": ["units", "quantity", "qty", "volume"],
+        "aggregation": "SUM",
+        "compute": lambda s: s.sum(),
+        "unit": PLAIN,
+        "description": "Total quantity, units, or volume sold.",
+    },
+    {
+        "name": "Average Discount per Order",
+        "keywords": ["discount"],
+        "aggregation": "AVERAGE",
+        "compute": lambda s: s.mean(),
+        "unit": CURRENCY,
+        "description": "Average discount amount per order row.",
+    },
+    {
+        "name": "Average Unit Price",
+        "keywords": ["price"],
+        "aggregation": "AVERAGE",
+        "compute": lambda s: s.mean(),
+        "unit": CURRENCY,
+        "description": "Average listed selling price per unit.",
+    },
+    {
+        # The profiling agent advertises score columns as possible KPIs, so the
+        # KPI agent must be able to act on them. Previously it could not.
+        "name": "Average Satisfaction Score",
+        "keywords": ["score", "rating", "csat", "nps"],
+        "aggregation": "AVERAGE",
+        "compute": lambda s: s.mean(),
+        "unit": PLAIN,
+        "description": "Average customer satisfaction or rating score.",
+    },
+]
 
-        if any(keyword in col_lower for keyword in keywords):
-            return col
 
-    return None
+DERIVED_KPI_RULES = [
+    {
+        "name": "Profit Margin",
+        "inputs": [["profit"], ["sales", "revenue"]],
+        "template": "SUM({0}) / SUM({1}) * 100",
+        "compute": lambda a, b: _ratio_percent(a.sum(), b.sum()),
+        "unit": PERCENT,
+        "description": "Percentage of sales retained as profit.",
+    },
+    {
+        "name": "Gross Margin",
+        "inputs": [["sales", "revenue"], ["cost", "cogs", "expense"]],
+        "template": "(SUM({0}) - SUM({1})) / SUM({0}) * 100",
+        "compute": lambda a, b: _ratio_percent(a.sum() - b.sum(), a.sum()),
+        "unit": PERCENT,
+        "description": (
+            "Sales remaining after direct cost, before discounts and other "
+            "deductions. Differs from profit margin by whatever costs sit "
+            "between gross and net profit."
+        ),
+    },
+    {
+        "name": "Average Revenue per Unit",
+        "inputs": [["sales", "revenue"], ["units", "quantity", "qty", "volume"]],
+        "template": "SUM({0}) / SUM({1})",
+        "compute": lambda a, b: safe_divide(a.sum(), b.sum()),
+        "unit": CURRENCY,
+        "description": "Average revenue generated per unit sold.",
+    },
+    {
+        "name": "Discount to Sales Ratio",
+        "inputs": [["discount"], ["sales", "revenue"]],
+        "template": "SUM({0}) / SUM({1}) * 100",
+        "compute": lambda a, b: _ratio_percent(a.sum(), b.sum()),
+        "unit": PERCENT,
+        "description": "Discount value as a percentage of total sales.",
+    },
+]
 
 
-def safe_divide(numerator, denominator):
-    if denominator == 0 or denominator is None:
-        return None
+def _ratio_percent(numerator, denominator):
+    result = safe_divide(numerator, denominator)
 
-    return numerator / denominator
+    return None if result is None else result * 100
 
 
 def add_basic_kpis(df, numeric_columns):
     kpis = []
 
-    kpi_rules = [
-        {
-            "name": "Total Sales",
-            "keywords": ["sales", "revenue"],
-            "aggregation": "SUM",
-            "description": "Total revenue or sales generated."
-        },
-        {
-            "name": "Total Profit",
-            "keywords": ["profit"],
-            "aggregation": "SUM",
-            "description": "Total profit generated."
-        },
-        {
-            "name": "Total Cost",
-            "keywords": ["cost", "cogs", "expense"],
-            "aggregation": "SUM",
-            "description": "Total cost, expense, or cost of goods sold."
-        },
-        {
-            "name": "Total Units Sold",
-            "keywords": ["units", "quantity", "volume"],
-            "aggregation": "SUM",
-            "description": "Total quantity, units, or volume sold."
-        },
-        {
-            "name": "Average Discount Amount",
-            "keywords": ["discount"],
-            "aggregation": "AVERAGE",
-            "description": "Average discount given."
-        },
-        {
-            "name": "Average Sale Price",
-            "keywords": ["price"],
-            "aggregation": "AVERAGE",
-            "description": "Average selling price."
-        }
-    ]
+    for rule in BASIC_KPI_RULES:
+        column = find_column(numeric_columns, rule["keywords"])
 
-    for rule in kpi_rules:
-        matched_col = find_column(numeric_columns, rule["keywords"])
+        if not column:
+            continue
 
-        if matched_col:
-            kpis.append({
-                "kpi_name": rule["name"],
-                "column": matched_col,
-                "calculation": f"{rule['aggregation']}({matched_col})",
-                "type": "Basic KPI",
-                "description": rule["description"],
-                "requirement_match": False
-            })
+        kpis.append({
+            "kpi_name": rule["name"],
+            "columns": [column],
+            "column": column,
+            "calculation": f"{rule['aggregation']}({column})",
+            "type": "Basic KPI",
+            "unit": rule["unit"],
+            "compute": rule["compute"],
+            "description": rule["description"],
+            "requirement_match": False,
+        })
 
     return kpis
 
@@ -79,199 +150,84 @@ def add_basic_kpis(df, numeric_columns):
 def add_derived_kpis(df, numeric_columns):
     kpis = []
 
-    sales_col = find_column(numeric_columns, ["sales", "revenue"])
-    profit_col = find_column(numeric_columns, ["profit"])
-    cost_col = find_column(numeric_columns, ["cost", "cogs", "expense"])
-    units_col = find_column(numeric_columns, ["units", "quantity", "volume"])
-    discount_col = find_column(numeric_columns, ["discount"])
+    for rule in DERIVED_KPI_RULES:
+        columns = [find_column(numeric_columns, kw) for kw in rule["inputs"]]
 
-    if sales_col and profit_col:
-        kpis.append({
-            "kpi_name": "Profit Margin",
-            "column": f"{profit_col}, {sales_col}",
-            "calculation": f"SUM({profit_col}) / SUM({sales_col}) * 100",
-            "type": "Derived KPI",
-            "description": "Percentage of sales retained as profit.",
-            "requirement_match": False
-        })
+        if any(c is None for c in columns):
+            continue
 
-    if sales_col and cost_col:
-        kpis.append({
-            "kpi_name": "Gross Margin",
-            "column": f"{sales_col}, {cost_col}",
-            "calculation": f"(SUM({sales_col}) - SUM({cost_col})) / SUM({sales_col}) * 100",
-            "type": "Derived KPI",
-            "description": "Sales remaining after cost as a percentage of sales.",
-            "requirement_match": False
-        })
+        if len(set(columns)) != len(columns):
+            continue
 
-    if sales_col and units_col:
         kpis.append({
-            "kpi_name": "Average Revenue per Unit",
-            "column": f"{sales_col}, {units_col}",
-            "calculation": f"SUM({sales_col}) / SUM({units_col})",
+            "kpi_name": rule["name"],
+            "columns": columns,
+            "column": ", ".join(columns),
+            "calculation": rule["template"].format(*columns),
             "type": "Derived KPI",
-            "description": "Average revenue generated per unit sold.",
-            "requirement_match": False
-        })
-
-    if discount_col and sales_col:
-        kpis.append({
-            "kpi_name": "Discount to Sales Ratio",
-            "column": f"{discount_col}, {sales_col}",
-            "calculation": f"SUM({discount_col}) / SUM({sales_col}) * 100",
-            "type": "Derived KPI",
-            "description": "Discount value as a percentage of total sales.",
-            "requirement_match": False
+            "unit": rule["unit"],
+            "compute": rule["compute"],
+            "description": rule["description"],
+            "requirement_match": False,
         })
 
     return kpis
+
+
+INTENT_KEYWORDS = {
+    "Sales Performance": ["sales", "revenue"],
+    "Revenue Analysis": ["sales", "revenue"],
+    "Profitability Analysis": ["profit", "margin"],
+    "Margin Analysis": ["profit", "margin"],
+    "Cost Analysis": ["cost", "expense", "cogs"],
+    "Discount Impact Analysis": ["discount"],
+    "Volume Analysis": ["units", "quantity", "volume"],
+}
+
+FOCUS_KEYWORDS = {
+    "Sales": ["sales", "revenue"],
+    "Profit": ["profit", "margin"],
+    "Discount": ["discount"],
+    "Cost": ["cost", "expense", "cogs"],
+}
 
 
 def apply_requirement_priority(kpis, requirement_result):
     if not requirement_result:
         return kpis
 
-    kpi_intents = requirement_result.get("suggested_kpi_intent", [])
-    focus_areas = requirement_result.get("focus_areas", [])
+    priority = set()
 
-    priority_keywords = []
+    for intent in requirement_result.get("suggested_kpi_intent", []):
+        priority.update(INTENT_KEYWORDS.get(intent, []))
 
-    if "Sales Performance" in kpi_intents or "Revenue Analysis" in kpi_intents:
-        priority_keywords.extend(["sales", "revenue"])
-
-    if "Profitability Analysis" in kpi_intents or "Margin Analysis" in kpi_intents:
-        priority_keywords.extend(["profit", "margin"])
-
-    if "Cost Analysis" in kpi_intents:
-        priority_keywords.extend(["cost", "expense", "cogs"])
-
-    if "Discount Impact Analysis" in kpi_intents:
-        priority_keywords.append("discount")
-
-    if "Volume Analysis" in kpi_intents:
-        priority_keywords.extend(["units", "quantity", "volume"])
-
-    if "Sales" in focus_areas:
-        priority_keywords.extend(["sales", "revenue"])
-
-    if "Profit" in focus_areas:
-        priority_keywords.extend(["profit", "margin"])
-
-    if "Discount" in focus_areas:
-        priority_keywords.append("discount")
-
-    if "Cost" in focus_areas:
-        priority_keywords.extend(["cost", "expense", "cogs"])
-
-    priority_keywords = list(set(priority_keywords))
+    for focus in requirement_result.get("focus_areas", []):
+        priority.update(FOCUS_KEYWORDS.get(focus, []))
 
     for kpi in kpis:
-        kpi_name_lower = kpi["kpi_name"].lower()
-        calculation_lower = kpi["calculation"].lower()
+        haystack = f"{kpi['kpi_name']} {kpi['calculation']}".lower()
+        kpi["requirement_match"] = any(word in haystack for word in priority)
 
-        kpi["requirement_match"] = any(
-            keyword in kpi_name_lower or keyword in calculation_lower
-            for keyword in priority_keywords
-        )
-
-    kpis = sorted(
-        kpis,
-        key=lambda item: item.get("requirement_match", False),
-        reverse=True
-    )
-
-    return kpis
+    # Stable sort keeps the original order within each group.
+    return sorted(kpis, key=lambda k: k["requirement_match"], reverse=True)
 
 
 def calculate_kpi_values(df, kpi_list):
-    calculated_kpis = []
+    calculated = []
 
     for kpi in kpi_list:
-        kpi_copy = kpi.copy()
+        result = {k: v for k, v in kpi.items() if k != "compute"}
 
         try:
-            if kpi["kpi_name"] == "Total Sales":
-                value = df[kpi["column"]].sum()
-
-            elif kpi["kpi_name"] == "Total Profit":
-                value = df[kpi["column"]].sum()
-
-            elif kpi["kpi_name"] == "Total Cost":
-                value = df[kpi["column"]].sum()
-
-            elif kpi["kpi_name"] == "Total Units Sold":
-                value = df[kpi["column"]].sum()
-
-            elif kpi["kpi_name"] == "Average Discount Amount":
-                value = df[kpi["column"]].mean()
-
-            elif kpi["kpi_name"] == "Average Sale Price":
-                value = df[kpi["column"]].mean()
-
-            elif kpi["kpi_name"] == "Profit Margin":
-                profit_col, sales_col = [
-                    x.strip() for x in kpi["column"].split(",")
-                ]
-
-                value = safe_divide(
-                    df[profit_col].sum(),
-                    df[sales_col].sum()
-                )
-
-                if value is not None:
-                    value = value * 100
-
-            elif kpi["kpi_name"] == "Gross Margin":
-                sales_col, cost_col = [
-                    x.strip() for x in kpi["column"].split(",")
-                ]
-
-                value = safe_divide(
-                    df[sales_col].sum() - df[cost_col].sum(),
-                    df[sales_col].sum()
-                )
-
-                if value is not None:
-                    value = value * 100
-
-            elif kpi["kpi_name"] == "Average Revenue per Unit":
-                sales_col, units_col = [
-                    x.strip() for x in kpi["column"].split(",")
-                ]
-
-                value = safe_divide(
-                    df[sales_col].sum(),
-                    df[units_col].sum()
-                )
-
-            elif kpi["kpi_name"] == "Discount to Sales Ratio":
-                discount_col, sales_col = [
-                    x.strip() for x in kpi["column"].split(",")
-                ]
-
-                value = safe_divide(
-                    df[discount_col].sum(),
-                    df[sales_col].sum()
-                )
-
-                if value is not None:
-                    value = value * 100
-
-            else:
-                value = None
-
-            if value is not None and np.isfinite(value):
-                kpi_copy["value"] = round(float(value), 2)
-            else:
-                kpi_copy["value"] = None
-
+            series = [df[c] for c in kpi["columns"]]
+            value = kpi["compute"](*series)
+            result["value"] = round(float(value), 2) if is_finite(value) else None
         except Exception:
-            kpi_copy["value"] = None
+            result["value"] = None
 
-        calculated_kpis.append(kpi_copy)
+        calculated.append(result)
 
-    return calculated_kpis
+    return calculated
 
 
 def format_kpi_value(kpi):
@@ -280,43 +236,22 @@ def format_kpi_value(kpi):
     if value is None:
         return "Not available"
 
-    kpi_name = kpi.get("kpi_name", "").lower()
+    unit = kpi.get("unit", PLAIN)
 
-    if "margin" in kpi_name or "ratio" in kpi_name:
-        return f"{value:.2f}%"
+    if unit == PERCENT:
+        return format_percent(value)
 
-    if (
-        "sales" in kpi_name
-        or "revenue" in kpi_name
-        or "profit" in kpi_name
-        or "cost" in kpi_name
-        or "price" in kpi_name
-        or "discount amount" in kpi_name
-    ):
-        return f"${value:,.2f}"
-
-    return f"{value:,.2f}"
+    return format_number(value, currency=(unit == CURRENCY))
 
 
 def map_kpis(df, profile, requirement_result=None):
     numeric_columns = profile.get("numeric_columns", [])
 
-    basic_kpis = add_basic_kpis(df, numeric_columns)
-    derived_kpis = add_derived_kpis(df, numeric_columns)
-
-    all_kpis = basic_kpis + derived_kpis
-
-    all_kpis = apply_requirement_priority(
-        all_kpis,
-        requirement_result
-    )
-
-    calculated_kpis = calculate_kpi_values(
-        df,
-        all_kpis
-    )
+    all_kpis = add_basic_kpis(df, numeric_columns) + add_derived_kpis(df, numeric_columns)
+    all_kpis = apply_requirement_priority(all_kpis, requirement_result)
+    calculated = calculate_kpi_values(df, all_kpis)
 
     return {
-        "total_kpis_detected": len(calculated_kpis),
-        "kpis": calculated_kpis
+        "total_kpis_detected": len(calculated),
+        "kpis": calculated,
     }

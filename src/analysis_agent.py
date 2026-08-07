@@ -1,261 +1,188 @@
-import pandas as pd
-import numpy as np
+"""Business Insights Agent.
 
+Reports top / bottom performers per dimension plus threshold-based risks.
 
-def find_column(columns, keywords):
-    for col in columns:
-        col_lower = col.lower()
+Two fixes versus the original:
+  - Blank dimension values were bucketed as "Unknown" and then competed in
+    rankings, so missing data appeared as a business finding. The placeholder
+    bucket is now excluded from rankings and reported separately.
+  - Currency formatting now matches the KPI cards.
+"""
 
-        if any(keyword in col_lower for keyword in keywords):
-            return col
-
-    return None
-
-
-def format_number(value):
-    if value is None or not np.isfinite(value):
-        return "not available"
-
-    return f"{value:,.2f}"
-
-
-def get_metric_columns(profile):
-    numeric_columns = profile.get("numeric_columns", [])
-
-    sales_col = find_column(numeric_columns, ["sales", "revenue"])
-    profit_col = find_column(numeric_columns, ["profit"])
-    cost_col = find_column(numeric_columns, ["cost", "cogs", "expense"])
-    units_col = find_column(numeric_columns, ["units", "quantity", "volume"])
-    discount_col = find_column(numeric_columns, ["discount"])
-
-    return {
-        "sales": sales_col,
-        "profit": profit_col,
-        "cost": cost_col,
-        "units": units_col,
-        "discount": discount_col
-    }
-
-
-def get_dimension_columns(profile):
-    dimensions = profile.get("possible_dimension_columns", [])
-
-    if not dimensions:
-        dimensions = profile.get("categorical_columns", [])
-
-    return dimensions
+from src.utils import (
+    MISSING_LABEL,
+    drop_missing_bucket,
+    format_number,
+    format_percent,
+    get_metric_columns,
+    get_usable_dimensions,
+    grouped_frame,
+    safe_divide,
+)
 
 
 def generate_summary_insights(df, profile, kpi_result):
     summary = []
+    metrics = get_metric_columns(profile)
 
-    metric_columns = get_metric_columns(profile)
+    totals = [
+        ("sales", "Total sales/revenue", "sum", True),
+        ("profit", "Total profit", "sum", True),
+        ("cost", "Total cost", "sum", True),
+        ("units", "Total units/quantity", "sum", False),
+        ("discount", "Average discount per order", "mean", True),
+    ]
 
-    sales_col = metric_columns["sales"]
-    profit_col = metric_columns["profit"]
-    cost_col = metric_columns["cost"]
-    units_col = metric_columns["units"]
-    discount_col = metric_columns["discount"]
+    for role, label, how, currency in totals:
+        column = metrics.get(role)
 
-    if sales_col:
-        total_sales = df[sales_col].sum()
-        summary.append(f"Total sales/revenue is {format_number(total_sales)}.")
+        if not column or column not in df.columns:
+            continue
 
-    if profit_col:
-        total_profit = df[profit_col].sum()
-        summary.append(f"Total profit is {format_number(total_profit)}.")
-
-    if cost_col:
-        total_cost = df[cost_col].sum()
-        summary.append(f"Total cost is {format_number(total_cost)}.")
-
-    if units_col:
-        total_units = df[units_col].sum()
-        summary.append(f"Total units/quantity is {format_number(total_units)}.")
-
-    if discount_col:
-        avg_discount = df[discount_col].mean()
-        summary.append(f"Average discount is {format_number(avg_discount)}.")
+        value = df[column].sum() if how == "sum" else df[column].mean()
+        summary.append(f"{label} is {format_number(value, currency)}.")
 
     if not summary and kpi_result.get("kpis"):
-        summary.append("KPIs were detected, but summary-level business metrics could not be clearly interpreted.")
+        summary.append(
+            "KPIs were detected, but summary-level business metrics could not "
+            "be clearly interpreted."
+        )
 
     return summary
 
 
+def _rank_insight(temp_df, dim, column, label, currency):
+    """Top and bottom performer for one metric within one dimension."""
+    grouped = temp_df.groupby(dim, dropna=False)[column].sum()
+    grouped = drop_missing_bucket(grouped).sort_values(ascending=False)
 
-def generate_dimension_insights(df, profile):
-    insights = []
+    if grouped.empty:
+        return []
 
-    metric_columns = get_metric_columns(profile)
-    dimensions = get_dimension_columns(profile)
+    insights = [
+        f"{grouped.index[0]} has the highest {label} by {dim} with "
+        f"{format_number(float(grouped.iloc[0]), currency)}."
+    ]
 
-    sales_col = metric_columns["sales"]
-    profit_col = metric_columns["profit"]
-    discount_col = metric_columns["discount"]
-
-    usable_dimensions = []
-
-    for dim in dimensions:
-        if dim not in df.columns:
-            continue
-
-        unique_count = df[dim].nunique(dropna=True)
-
-        if 2 <= unique_count <= 50:
-            usable_dimensions.append(dim)
-
-    for dim in usable_dimensions[:5]:
-        temp_df = df.copy()
-        temp_df[dim] = temp_df[dim].fillna("Unknown")
-
-        if sales_col:
-            grouped_sales = (
-                temp_df.groupby(dim, dropna=False)[sales_col]
-                .sum()
-                .sort_values(ascending=False)
-            )
-
-            if not grouped_sales.empty:
-                top_item = grouped_sales.index[0]
-                top_value = grouped_sales.iloc[0]
-
-                bottom_item = grouped_sales.index[-1]
-                bottom_value = grouped_sales.iloc[-1]
-
-                insights.append(
-                    f"{top_item} has the highest sales/revenue by {dim} with {format_number(top_value)}."
-                )
-
-                insights.append(
-                    f"{bottom_item} has the lowest sales/revenue by {dim} with {format_number(bottom_value)}."
-                )
-
-        if profit_col:
-            grouped_profit = (
-                temp_df.groupby(dim, dropna=False)[profit_col]
-                .sum()
-                .sort_values(ascending=False)
-            )
-
-            if not grouped_profit.empty:
-                top_item = grouped_profit.index[0]
-                top_value = grouped_profit.iloc[0]
-
-                bottom_item = grouped_profit.index[-1]
-                bottom_value = grouped_profit.iloc[-1]
-
-                insights.append(
-                    f"{top_item} has the highest profit by {dim} with {format_number(top_value)}."
-                )
-
-                insights.append(
-                    f"{bottom_item} has the lowest profit by {dim} with {format_number(bottom_value)}."
-                )
-
-        if discount_col and sales_col:
-            grouped = (
-                temp_df.groupby(dim, dropna=False)
-                .agg({
-                    discount_col: "sum",
-                    sales_col: "sum"
-                })
-            )
-
-            grouped["discount_to_sales_ratio"] = np.where(
-                grouped[sales_col] != 0,
-                grouped[discount_col] / grouped[sales_col] * 100,
-                np.nan
-            )
-
-            grouped = grouped.dropna(subset=["discount_to_sales_ratio"])
-            grouped = grouped.sort_values("discount_to_sales_ratio", ascending=False)
-
-            if not grouped.empty:
-                highest_discount_item = grouped.index[0]
-                highest_discount_ratio = grouped.iloc[0]["discount_to_sales_ratio"]
-
-                insights.append(
-                    f"{highest_discount_item} has the highest discount-to-sales ratio by {dim} at {highest_discount_ratio:.2f}%."
-                )
+    if len(grouped) > 1:
+        insights.append(
+            f"{grouped.index[-1]} has the lowest {label} by {dim} with "
+            f"{format_number(float(grouped.iloc[-1]), currency)}."
+        )
 
     return insights
 
+
+def generate_dimension_insights(df, profile):
+    insights = []
+    metrics = get_metric_columns(profile)
+
+    sales_col = metrics["sales"]
+    profit_col = metrics["profit"]
+    discount_col = metrics["discount"]
+
+    for dim in get_usable_dimensions(df, profile):
+        temp_df = grouped_frame(df, dim)
+
+        if sales_col:
+            insights.extend(
+                _rank_insight(temp_df, dim, sales_col, "sales/revenue", True)
+            )
+
+        if profit_col:
+            insights.extend(
+                _rank_insight(temp_df, dim, profit_col, "profit", True)
+            )
+
+        if discount_col and sales_col:
+            grouped = temp_df.groupby(dim, dropna=False).agg(
+                {discount_col: "sum", sales_col: "sum"}
+            )
+            grouped = drop_missing_bucket(grouped)
+            grouped = grouped[grouped[sales_col] != 0]
+
+            if grouped.empty:
+                continue
+
+            ratio = (grouped[discount_col] / grouped[sales_col] * 100)
+            ratio = ratio.sort_values(ascending=False)
+
+            insights.append(
+                f"{ratio.index[0]} has the highest discount-to-sales ratio by "
+                f"{dim} at {format_percent(float(ratio.iloc[0]))}."
+            )
+
+    return insights
+
+
+def generate_data_coverage_notes(df, profile):
+    """Report blank dimension values as a data issue, not a business finding."""
+    notes = []
+
+    for dim in get_usable_dimensions(df, profile):
+        missing_count = int(df[dim].isna().sum())
+
+        if missing_count > 0:
+            notes.append(
+                f"{missing_count} row(s) have no value for {dim}. These are "
+                f"grouped under {MISSING_LABEL} and excluded from rankings."
+            )
+
+    return notes
+
+
 def generate_risk_observations(df, profile):
     risks = []
+    metrics = get_metric_columns(profile)
 
-    metric_columns = get_metric_columns(profile)
-
-    sales_col = metric_columns["sales"]
-    profit_col = metric_columns["profit"]
-    cost_col = metric_columns["cost"]
-    discount_col = metric_columns["discount"]
+    sales_col = metrics["sales"]
+    profit_col = metrics["profit"]
+    cost_col = metrics["cost"]
+    discount_col = metrics["discount"]
 
     if profile.get("missing_values_total", 0) > 0:
         risks.append(
-            "Missing values are present. This may affect KPI accuracy and should be reviewed before final reporting."
+            "Missing values are present. This may affect KPI accuracy and "
+            "should be reviewed before final reporting."
         )
 
     if profile.get("duplicate_rows", 0) > 0:
         risks.append(
-            "Duplicate rows are present. This may inflate totals such as sales, cost, profit, or quantity."
+            "Duplicate rows are present. This may inflate totals such as "
+            "sales, cost, profit, or quantity."
         )
 
     if sales_col and profit_col:
-        total_sales = df[sales_col].sum()
-        total_profit = df[profit_col].sum()
+        margin = safe_divide(df[profit_col].sum(), df[sales_col].sum())
 
-        if total_sales != 0:
-            profit_margin = total_profit / total_sales * 100
-
-            if profit_margin < 10:
-                risks.append(
-                    f"Profit margin appears low at {profit_margin:.2f}%. This may require review of cost, pricing, or discount strategy."
-                )
-
-    if sales_col and cost_col:
-        total_sales = df[sales_col].sum()
-        total_cost = df[cost_col].sum()
-
-        if total_cost > total_sales:
+        if margin is not None and margin * 100 < 10:
             risks.append(
-                "Total cost is higher than total sales/revenue. This may indicate negative margin or data quality issues."
+                f"Profit margin appears low at {format_percent(margin * 100)}. "
+                f"This may require review of cost, pricing, or discount strategy."
             )
 
+    if sales_col and cost_col and df[cost_col].sum() > df[sales_col].sum():
+        risks.append(
+            "Total cost is higher than total sales/revenue. This may indicate "
+            "negative margin or data quality issues."
+        )
+
     if discount_col and sales_col:
-        total_discount = df[discount_col].sum()
-        total_sales = df[sales_col].sum()
+        ratio = safe_divide(df[discount_col].sum(), df[sales_col].sum())
 
-        if total_sales != 0:
-            discount_ratio = total_discount / total_sales * 100
-
-            if discount_ratio > 20:
-                risks.append(
-                    f"Discount-to-sales ratio is high at {discount_ratio:.2f}%. This may be impacting profitability."
-                )
+        if ratio is not None and ratio * 100 > 20:
+            risks.append(
+                f"Discount-to-sales ratio is high at {format_percent(ratio * 100)}. "
+                f"This may be impacting profitability."
+            )
 
     return risks
 
 
 def generate_business_insights(df, profile, kpi_result, requirement_result=None):
-    summary = generate_summary_insights(
-        df,
-        profile,
-        kpi_result
-    )
-
-    dimension_insights = generate_dimension_insights(
-        df,
-        profile
-    )
-
-    risk_observations = generate_risk_observations(
-        df,
-        profile
-    )
-
     return {
-        "summary": summary,
-        "dimension_insights": dimension_insights,
-        "risk_observations": risk_observations
+        "summary": generate_summary_insights(df, profile, kpi_result),
+        "dimension_insights": generate_dimension_insights(df, profile),
+        "risk_observations": generate_risk_observations(df, profile),
+        "data_coverage_notes": generate_data_coverage_notes(df, profile),
     }
